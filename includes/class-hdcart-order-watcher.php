@@ -8,9 +8,9 @@ if (!defined('ABSPATH')) {
 
 /**
  * Marks an abandoned cart as recovered once its email places a real order.
- * woocommerce_checkout_order_processed fires for orders placed through both the
- * classic checkout and the Blocks/Store API checkout -- both ultimately go through
- * the same core order-processing code path.
+ * woocommerce_checkout_order_processed fires only on the classic checkout; the
+ * Blocks/Store API checkout fires woocommerce_store_api_checkout_order_processed
+ * instead, so both are hooked.
  */
 class HDCART_Order_Watcher
 {
@@ -28,10 +28,21 @@ class HDCART_Order_Watcher
     private function __construct()
     {
         add_action('woocommerce_checkout_order_processed', array($this, 'maybe_mark_recovered'), 10, 3);
+        add_action('woocommerce_store_api_checkout_order_processed', array($this, 'maybe_mark_recovered_from_block_checkout'));
+    }
+
+    public function maybe_mark_recovered_from_block_checkout($order)
+    {
+        if ($order instanceof \WC_Order) {
+            $this->maybe_mark_recovered($order->get_id(), array(), $order);
+        }
     }
 
     public function maybe_mark_recovered($order_id, $posted_data, $order)
     {
+        if (!$order instanceof \WC_Order) {
+            return;
+        }
         $email = $order->get_billing_email();
 
         if (!is_email($email)) {
