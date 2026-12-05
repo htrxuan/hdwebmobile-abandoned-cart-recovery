@@ -1,8 +1,8 @@
 === HDWebmobile Abandoned Cart Recovery ===
 Contributors: htrxuan
 Donate link: https://paypal.me/htrxuan/20
-Tags: woocommerce, abandoned cart, cart recovery, checkout, email marketing
-Requires at least: 6.9
+Tags: abandoned cart, cart recovery, checkout recovery, recovery email, lost sales
+Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.3
@@ -10,7 +10,7 @@ Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Recovers abandoned WooCommerce carts with a scheduled email, correctly capturing the customer's email from both the Blocks and classic checkout.
+Capture shopper emails instantly on Block & Classic Checkout and send automated recovery emails with one-time coupons via Action Scheduler.
 
 == Description ==
 
@@ -28,7 +28,7 @@ Many existing cart-recovery plugins were built before the WooCommerce Checkout B
 * Recovery email is a real WooCommerce transactional email (WooCommerce > Settings > Emails), so it inherits your store's email styling and is fully editable
 * HPOS (custom order tables) compatible
 
-= Limitations (please read before installing) =
+= Scope & Limitations =
 * One scheduled recovery email per abandoned cart — not a multi-step drip sequence
 * A cart only starts being tracked once a valid email has been entered — fully anonymous browsing is never recorded
 * Recovery is detected by matching the completed order's email against a pending cart captured earlier; it doesn't re-verify the order contains the exact same items
@@ -40,13 +40,27 @@ Many existing cart-recovery plugins were built before the WooCommerce Checkout B
 If it helps your site, please consider [leaving an honest review on WordPress.org](https://wordpress.org/support/plugin/hdwebmobile-abandoned-cart-recovery/reviews/#new-post) -- it helps other WordPress users find it. Found a problem or have an idea? Please [open a support topic](https://wordpress.org/support/plugin/hdwebmobile-abandoned-cart-recovery/) first so it can be fixed.
 
 = Need help with your store? =
-This plugin is made by [HD Web Mobile](https://hdwebmobile.com/), a small WordPress and WooCommerce studio. If you'd like it set up or customised for your site, or your site has a speed, checkout or PHP update problem, there are [fixed-price fixes and custom work](https://hdwebmobile.com/pricing/). Questions about the plugin itself are always answered for free here in the support forum. To find out quickly when an update breaks your checkout, there is also [Store Guardian](https://hdwebmobile.com/plugins/hdwebmobile-store-guardian/), a paid plugin that places a test order every hour.
+This plugin is made by [HD Web Mobile](https://hdwebmobile.com/), a small WordPress and WooCommerce studio. If you'd like it set up or customised for your site, or your site has a speed, checkout or PHP update problem, there are [fixed-price fixes and custom work](https://hdwebmobile.com/pricing/). Questions about the plugin itself are always answered for free here in the support forum.
 
 == Installation ==
 
 1. Upload the plugin files to the `/wp-content/plugins/hdwebmobile-abandoned-cart-recovery` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress. WooCommerce must already be installed and active.
 3. Configure the recovery delay and optional discount under WooCommerce > Cart Recovery.
+
+== Frequently Asked Questions ==
+
+= Does it work with High-Performance Order Storage (HPOS)? =
+Yes. The plugin declares HPOS compatibility and uses the WooCommerce order API, so it works with both HPOS and the older posts-based order storage.
+
+= Does it work with the block-based Cart and Checkout? =
+Yes. It captures the shopper's email on the block-based Checkout as soon as it is typed, and on the classic checkout too.
+
+= Will it work with my theme? =
+It extends WooCommerce's own cart and checkout, so it follows your theme's styling on both classic and block themes.
+
+= Does it send data to external services? =
+No. It makes no remote requests and includes no tracking. Everything stays on your site.
 
 == How to Use ==
 
