@@ -5,7 +5,7 @@ Tags: abandoned cart, cart recovery, checkout recovery, recovery email, lost sal
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,7 +16,7 @@ Capture shopper emails instantly on Block & Classic Checkout and send automated 
 
 HDWebmobile Abandoned Cart Recovery watches your checkout and captures a visitor's email address the moment they type it in — before they ever place an order. If they leave without completing checkout, a recovery email goes out automatically after a delay you choose, optionally including a one-time discount code.
 
-Many existing cart-recovery plugins were built before the WooCommerce Checkout Block existed and simply never learned to read from it, so their tracking silently does nothing on modern stores. This plugin was built and tested directly against the Checkout Block's own API, as well as the classic checkout, so email capture works correctly either way.
+Email capture is built and tested directly against the WooCommerce Checkout Block's own API as well as the classic checkout, so carts are tracked correctly on modern block-based stores and on classic ones alike.
 
 = Key Features =
 * Captures the customer's email from the WooCommerce **Checkout Block** the moment it's typed — not just the classic checkout
@@ -96,6 +96,9 @@ The recovery email is a normal WooCommerce email under **WooCommerce > Settings 
 3. The recovery email as received by a customer, including their cart contents and discount code.
 
 == Changelog ==
+
+= 1.0.6 =
+* New: an optional "Look up on WordPress.org" button on the WooCommerce > HDWebmobile page. When an administrator turns it on, newly released HDWebmobile plugins can be installed from that page. It is off by default; see External services in this readme.
 
 = 1.0.5 =
 * Improved: on the WooCommerce > HDWebmobile page, other HDWebmobile plugins that are on WordPress.org open WordPress's own plugin details window, where they can be installed. Plugins that are installed but inactive can be activated from their card.
