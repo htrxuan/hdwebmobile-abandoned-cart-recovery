@@ -5,7 +5,7 @@ Tags: abandoned cart, cart recovery, checkout recovery, recovery email, lost sal
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -98,6 +98,9 @@ The recovery email is a normal WooCommerce email under **WooCommerce > Settings 
 
 == Changelog ==
 
+= 1.0.10 =
+* Fixed: one order placed by a shopper who had carts on two devices no longer counts as two recovered carts.
+
 = 1.0.9 =
 * Fixed: the link in the reminder email now restores the saved cart, also on another device. It works for 30 days.
 * Fixed: carts abandoned after an earlier order in the same session are tracked again.
@@ -135,6 +138,9 @@ The recovery email is a normal WooCommerce email under **WooCommerce > Settings 
 * Initial release: dual Blocks/classic checkout email capture, Action Scheduler-driven recovery email, optional discount coupon, automatic recovery detection, admin cart dashboard, HPOS compatibility declared.
 
 == Upgrade Notice ==
+
+= 1.0.10 =
+Fixed: one order placed by a shopper who had carts on two devices no longer counts as two recovered carts.
 
 = 1.0.9 =
 Important fixes for the reminder email link and repeated reminders. Please update.

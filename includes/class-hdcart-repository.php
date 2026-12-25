@@ -211,6 +211,13 @@ class HDCART_Repository
         );
     }
 
+    public static function delete($id)
+    {
+        global $wpdb;
+
+        $wpdb->delete(self::get_table_name(), array('id' => (int) $id), array('%d'));
+    }
+
     public static function mark_recovered($id, $order_id)
     {
         global $wpdb;

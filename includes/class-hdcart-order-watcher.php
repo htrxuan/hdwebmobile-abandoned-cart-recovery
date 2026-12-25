@@ -51,13 +51,28 @@ class HDCART_Order_Watcher
 
         $pending = HDCART_Repository::get_pending_by_email($email);
 
-        foreach ($pending as $cart_row) {
+        // The same shopper can have several open rows (two devices); one order is one recovery.
+        // Keep the row that was reminded, else the newest.
+        usort($pending, static function ($a, $b) {
+            return array((string) $b->email_sent_at, (int) $b->id) <=> array((string) $a->email_sent_at, (int) $a->id);
+        });
+
+        foreach ($pending as $index => $cart_row) {
+            as_unschedule_action('hdcart_send_recovery', array($cart_row->session_key), 'hdcart');
+            if ($index > 0) {
+                // A duplicate nobody was emailed about is dropped; a reminded one stays in the history.
+                if (empty($cart_row->email_sent_at)) {
+                    HDCART_Repository::delete($cart_row->id);
+                } else {
+                    HDCART_Repository::update_snapshot($cart_row->id, array(), 0, 'emptied');
+                }
+                continue;
+            }
             HDCART_Repository::mark_recovered($cart_row->id, $order_id);
             // Only a cart we actually emailed counts as recovered by the plugin.
             if (!empty($cart_row->email_sent_at) && !get_option('hdcart_first_success')) {
                 update_option('hdcart_first_success', time(), false);
             }
-            as_unschedule_action('hdcart_send_recovery', array($cart_row->session_key), 'hdcart');
         }
     }
 }
