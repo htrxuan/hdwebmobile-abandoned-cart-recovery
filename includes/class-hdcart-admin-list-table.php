@@ -57,6 +57,7 @@ class HDCART_Admin_List_Table extends \WP_List_Table
             'all'       => __('All statuses', 'hdwebmobile-abandoned-cart-recovery'),
             'pending'   => __('Pending', 'hdwebmobile-abandoned-cart-recovery'),
             'recovered' => __('Recovered', 'hdwebmobile-abandoned-cart-recovery'),
+            'emptied'   => __('Emptied', 'hdwebmobile-abandoned-cart-recovery'),
         );
         ?>
         <div class="alignleft actions">
@@ -93,6 +94,7 @@ class HDCART_Admin_List_Table extends \WP_List_Table
         $labels = array(
             'pending'   => __('Pending', 'hdwebmobile-abandoned-cart-recovery'),
             'recovered' => __('Recovered', 'hdwebmobile-abandoned-cart-recovery'),
+            'emptied'   => __('Emptied', 'hdwebmobile-abandoned-cart-recovery'),
         );
 
         $label = isset($labels[$item->status]) ? $labels[$item->status] : $item->status;

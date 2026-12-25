@@ -70,13 +70,14 @@ class HDCART_Repository
         $now              = current_time('mysql');
         $encoded_contents = wp_json_encode($cart_contents);
 
-        if ($existing) {
-            // A cart that already completed as an order shouldn't be silently reopened
-            // just because the same session adds something new to the cart afterward.
-            if ('recovered' === $existing->status) {
-                return (int) $existing->id;
-            }
+        // A cart that became an order is history: move it aside so this session's next cart
+        // is tracked as a new one.
+        if ($existing && 'recovered' === $existing->status) {
+            self::release_session_key($existing->id);
+            $existing = null;
+        }
 
+        if ($existing) {
             $wpdb->update(
                 self::get_table_name(),
                 array(
@@ -112,6 +113,64 @@ class HDCART_Repository
         );
 
         return (int) $wpdb->insert_id;
+    }
+
+    /** Frees the row's (unique) session key while keeping the row. */
+    public static function release_session_key($id)
+    {
+        global $wpdb;
+
+        $wpdb->update(self::get_table_name(), array('session_key' => 'closed-' . (int) $id), array('id' => (int) $id), array('%s'), array('%d'));
+    }
+
+    /** Hands a restored cart over to the session that opened the link. */
+    public static function move_to_session($id, $session_key)
+    {
+        global $wpdb;
+
+        $other = self::get_by_session_key($session_key);
+        if ($other && (int) $other->id !== (int) $id) {
+            self::release_session_key($other->id);
+        }
+
+        $wpdb->update(self::get_table_name(), array('session_key' => $session_key, 'status' => 'pending'), array('id' => (int) $id), array('%s', '%s'), array('%d'));
+    }
+
+    public static function update_snapshot($id, array $cart_contents, $cart_total, $status)
+    {
+        global $wpdb;
+
+        $data = array('status' => $status);
+        // An emptied cart keeps its last contents, so an earlier link can still restore them.
+        if ($cart_contents) {
+            $data['cart_contents'] = wp_json_encode($cart_contents);
+            $data['cart_total']    = $cart_total;
+        }
+
+        $wpdb->update(self::get_table_name(), $data, array('id' => (int) $id), null, array('%d'));
+    }
+
+    public static function get_by_id($id)
+    {
+        global $wpdb;
+
+        return $wpdb->get_row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', self::get_table_name(), (int) $id));
+    }
+
+    /** Whether this address already had a reminder, not yet followed by an order, in the last $days days. */
+    public static function reminded_recently($email, $days)
+    {
+        global $wpdb;
+
+        // Stored times are site-local, as written by current_time('mysql').
+        $since = gmdate('Y-m-d H:i:s', strtotime(current_time('mysql')) - (int) $days * DAY_IN_SECONDS);
+
+        return (bool) $wpdb->get_var($wpdb->prepare(
+            "SELECT id FROM %i WHERE email = %s AND status <> 'recovered' AND email_sent_at > %s LIMIT 1",
+            self::get_table_name(),
+            $email,
+            $since
+        ));
     }
 
     public static function get_by_session_key($session_key)

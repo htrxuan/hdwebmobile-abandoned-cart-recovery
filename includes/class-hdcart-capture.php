@@ -44,6 +44,78 @@ class HDCART_Capture
         add_action('woocommerce_store_api_checkout_update_customer_from_request', array($this, 'capture_from_store_api'), 10, 2);
         add_action('woocommerce_store_api_cart_update_customer_from_request', array($this, 'capture_from_store_api'), 10, 2);
         add_action('woocommerce_checkout_update_order_review', array($this, 'capture_from_classic_checkout'));
+
+        foreach (array('woocommerce_add_to_cart', 'woocommerce_cart_item_removed', 'woocommerce_cart_item_restored', 'woocommerce_after_cart_item_quantity_update', 'woocommerce_cart_emptied') as $hook) {
+            add_action($hook, array($this, 'queue_sync'), 10, 0);
+        }
+    }
+
+    /** Syncs once at the end of the request, when the cart has its final contents. */
+    public function queue_sync()
+    {
+        // Logging out clears the cart on screen; that is not the shopper emptying it.
+        if (did_action('wp_logout') || has_action('shutdown', array($this, 'sync_cart'))) {
+            return;
+        }
+
+        add_action('shutdown', array($this, 'sync_cart'), 5);
+    }
+
+    public function sync_cart()
+    {
+        if (!function_exists('WC') || !WC()->cart || !WC()->session) {
+            return;
+        }
+
+        $session_key = WC()->session->get_customer_id();
+        $row         = HDCART_Repository::get_by_session_key($session_key);
+
+        if (!$row || !in_array($row->status, array('pending', 'emptied'), true)) {
+            return;
+        }
+
+        $items = $this->snapshot();
+
+        if (!$items) {
+            HDCART_Repository::update_snapshot($row->id, array(), 0, 'emptied');
+            as_unschedule_all_actions('hdcart_send_recovery', array($session_key), 'hdcart');
+            return;
+        }
+
+        HDCART_Repository::update_snapshot($row->id, $items, WC()->cart->get_total('edit'), 'pending');
+
+        if ('emptied' === $row->status) {
+            $options = HDCART_Admin::get_options();
+            if (!empty($options['enabled'])) {
+                $this->schedule_recovery($session_key, $row->id, (int) $options['delay_hours']);
+            }
+        }
+    }
+
+    /** The cart in the form it is stored and later restored from. */
+    private function snapshot()
+    {
+        $standard = array_flip(array('key', 'product_id', 'variation_id', 'variation', 'quantity', 'data', 'data_hash', 'line_tax_data', 'line_subtotal', 'line_subtotal_tax', 'line_total', 'line_tax'));
+        $items    = array();
+
+        foreach (WC()->cart->get_cart() as $cart_item) {
+            $product = $cart_item['data'];
+            if (!$product) {
+                continue;
+            }
+            $items[] = array(
+                'product_id'   => $cart_item['product_id'],
+                'variation_id' => $cart_item['variation_id'],
+                'variation'    => isset($cart_item['variation']) ? $cart_item['variation'] : array(),
+                'name'         => $product->get_name(),
+                'qty'          => (int) $cart_item['quantity'],
+                'line_total'   => isset($cart_item['line_total']) ? (float) $cart_item['line_total'] : 0.0,
+                // What other plugins attached to the line (bundle contents, options...).
+                'data'         => array_diff_key($cart_item, $standard),
+            );
+        }
+
+        return $items;
     }
 
     public function capture_from_store_api($customer, $request)
@@ -77,22 +149,7 @@ class HDCART_Capture
         }
 
         $session_key = WC()->session->get_customer_id();
-        $items       = array();
-
-        foreach (WC()->cart->get_cart() as $cart_item) {
-            $product = $cart_item['data'];
-            if (!$product) {
-                continue;
-            }
-
-            $items[] = array(
-                'product_id'   => $cart_item['product_id'],
-                'variation_id' => $cart_item['variation_id'],
-                'name'         => $product->get_name(),
-                'qty'          => (int) $cart_item['quantity'],
-                'line_total'   => (float) $cart_item['line_total'],
-            );
-        }
+        $items       = $this->snapshot();
 
         if (empty($items)) {
             return;

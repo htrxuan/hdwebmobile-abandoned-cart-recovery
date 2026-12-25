@@ -5,7 +5,7 @@ Tags: abandoned cart, cart recovery, checkout recovery, recovery email, lost sal
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -22,9 +22,10 @@ Email capture is built and tested directly against the WooCommerce Checkout Bloc
 * Captures the customer's email from the WooCommerce **Checkout Block** the moment it's typed — not just the classic checkout
 * Classic checkout is also covered independently, so it works regardless of which checkout your theme uses
 * One scheduled recovery email per abandoned cart, sent reliably through Action Scheduler (the same background-job system WooCommerce itself uses)
+* The link in the email restores the saved cart, also on another device, for 30 days
 * Optional one-time discount code (percentage or fixed amount) included automatically in the recovery email
 * Automatically detects when a cart is recovered — if the customer completes their order, no recovery email is sent (or a not-yet-sent one is cancelled)
-* Admin dashboard of every captured cart: email, contents, total, and status (Pending / Recovered)
+* Admin dashboard of every captured cart: email, contents, total, and status (Pending / Recovered / Emptied)
 * Recovery email is a real WooCommerce transactional email (WooCommerce > Settings > Emails), so it inherits your store's email styling and is fully editable
 * HPOS (custom order tables) compatible
 
@@ -50,7 +51,7 @@ This plugin can connect to the WordPress.org Plugin Directory API (api.wordpress
 
 1. Upload the plugin files to the `/wp-content/plugins/hdwebmobile-abandoned-cart-recovery` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress. WooCommerce must already be installed and active.
-3. Configure the recovery delay and optional discount under WooCommerce > Cart Recovery.
+3. Configure the recovery delay and optional discount under WooCommerce > HDWebmobile > Abandoned Carts.
 
 == Frequently Asked Questions ==
 
@@ -69,7 +70,7 @@ No store, order or customer data is sent anywhere, and there is no tracking. The
 == How to Use ==
 
 = 1. Turn it on and set your timing =
-Go to **WooCommerce > Cart Recovery** and tick **Enable Cart Recovery**. Set **Send recovery email after (hours)** — this is how long to wait after a visitor enters their email before sending the reminder, giving them a chance to complete checkout normally first.
+Go to **WooCommerce > HDWebmobile > Abandoned Carts** and tick **Enable Cart Recovery**. Set **Send recovery email after (hours)** — this is how long to wait after a visitor enters their email before sending the reminder, giving them a chance to complete checkout normally first.
 
 = 2. Optionally add a discount incentive =
 Tick **Include a discount code** to have every recovery email carry a one-time coupon. Choose **Percent off** or **Fixed amount off**, set the amount, and set how many days the code stays valid after being generated.
@@ -96,6 +97,12 @@ The recovery email is a normal WooCommerce email under **WooCommerce > Settings 
 3. The recovery email as received by a customer, including their cart contents and discount code.
 
 == Changelog ==
+
+= 1.0.9 =
+* Fixed: the link in the reminder email now restores the saved cart, also on another device. It works for 30 days.
+* Fixed: carts abandoned after an earlier order in the same session are tracked again.
+* Fixed: at most one reminder per email address every 7 days until an order is placed.
+* Fixed: no reminder is sent for a cart the shopper emptied.
 
 = 1.0.8 =
 * The plugin's settings screen now links to a paid setup service, and can ask once for a WordPress.org review after the plugin has been used successfully. The request can be dismissed for good.
@@ -126,3 +133,8 @@ The recovery email is a normal WooCommerce email under **WooCommerce > Settings 
 
 = 1.0.0 =
 * Initial release: dual Blocks/classic checkout email capture, Action Scheduler-driven recovery email, optional discount coupon, automatic recovery detection, admin cart dashboard, HPOS compatibility declared.
+
+== Upgrade Notice ==
+
+= 1.0.9 =
+Important fixes for the reminder email link and repeated reminders. Please update.

@@ -58,7 +58,7 @@ class HDCART_Recovery_Email extends \WC_Email
         $this->recipient                          = $cart_row->email;
         $this->placeholders['{cart_items}']       = $this->format_items_list($items);
         $this->placeholders['{cart_total}']       = wc_price($cart_row->cart_total, array('currency' => $cart_row->currency));
-        $this->placeholders['{checkout_url}']     = wc_get_checkout_url();
+        $this->placeholders['{checkout_url}']     = HDCART_Restore::url($cart_row);
         $this->placeholders['{coupon_code}']      = $coupon_code ? $coupon_code : '';
 
         if (!$this->is_enabled() || !$this->get_recipient()) {

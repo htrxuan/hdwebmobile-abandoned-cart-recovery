@@ -35,6 +35,7 @@ final class HDCART_Core
         require_once HDCART_PLUGIN_DIR . 'includes/class-hdcart-coupon-manager.php';
         require_once HDCART_PLUGIN_DIR . 'includes/class-hdcart-capture.php';
         require_once HDCART_PLUGIN_DIR . 'includes/class-hdcart-order-watcher.php';
+        require_once HDCART_PLUGIN_DIR . 'includes/class-hdcart-restore.php';
         require_once HDCART_PLUGIN_DIR . 'includes/class-hdcart-admin.php';
     }
 
@@ -52,6 +53,7 @@ final class HDCART_Core
 
         HDCART_Capture::get_instance();
         HDCART_Order_Watcher::get_instance();
+        HDCART_Restore::get_instance();
 
         // HDCART_Admin registers admin-menu/settings hooks itself, but the frontend capture
         // classes above must always load: HDCART_Admin::get_options() is read from the
@@ -75,6 +77,12 @@ final class HDCART_Core
         $cart_row = HDCART_Repository::get_by_session_key($session_key);
 
         if (!$cart_row || 'pending' !== $cart_row->status) {
+            return;
+        }
+
+        // One reminder per address within the interval, however often the cart changes.
+        $interval = (int) apply_filters('hdcart_reminder_interval_days', 7);
+        if ($interval > 0 && HDCART_Repository::reminded_recently($cart_row->email, $interval)) {
             return;
         }
 

@@ -34,7 +34,7 @@ if ($coupon_code) {
 }
 
 esc_html_e('Complete your order:', 'hdwebmobile-abandoned-cart-recovery');
-echo "\n" . esc_html($checkout_url) . "\n\n";
+echo "\n" . esc_url_raw($checkout_url) . "\n\n";
 
 if ($additional_content) {
     echo esc_html(wp_strip_all_tags($additional_content)) . "\n";
