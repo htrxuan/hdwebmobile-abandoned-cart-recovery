@@ -1,16 +1,16 @@
-=== HDWebmobile Abandoned Cart Recovery ===
+=== Abandoned Cart Recovery Emails for WooCommerce – HDWebmobile ===
 Contributors: htrxuan
 Donate link: https://paypal.me/htrxuan/20
 Tags: abandoned cart, cart recovery, checkout recovery, recovery email, lost sales
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Capture shopper emails instantly on Block & Classic Checkout and send automated recovery emails with one-time coupons via Action Scheduler.
+Capture the email as shoppers type it at checkout, then send an automatic recovery email with an optional one-time coupon.
 
 == Description ==
 
@@ -96,6 +96,9 @@ The recovery email is a normal WooCommerce email under **WooCommerce > Settings 
 3. The recovery email as received by a customer, including their cart contents and discount code.
 
 == Changelog ==
+
+= 1.0.7 =
+* Clearer plugin name and short description. No functional changes.
 
 = 1.0.6 =
 * New: an optional "Look up on WordPress.org" button on the WooCommerce > HDWebmobile page. When an administrator turns it on, newly released HDWebmobile plugins can be installed from that page. It is off by default; see External services in this readme.

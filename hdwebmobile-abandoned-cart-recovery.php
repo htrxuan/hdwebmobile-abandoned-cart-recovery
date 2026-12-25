@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Plugin Name: HDWebmobile Abandoned Cart Recovery
+ * Plugin Name: Abandoned Cart Recovery Emails for WooCommerce – HDWebmobile
  * Plugin URI: https://hdwebmobile.com/plugins/hdwebmobile-abandoned-cart-recovery/
  * Description: Recovers abandoned WooCommerce carts with a scheduled email, capturing the customer's email from both the Blocks and classic checkout.
- * Version: 1.0.6
+ * Version: 1.0.7
  * Author: htrxuan - Han Tran
  * Author URI: https://hdwebmobile.com/
  * License: GPLv2 or later
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define Constants
-define('HDCART_VERSION', '1.0.6');
+define('HDCART_VERSION', '1.0.7');
 define('HDCART_DB_VERSION', '1.0.0');
 define('HDCART_PLUGIN_FILE', __FILE__);
 define('HDCART_PLUGIN_DIR', plugin_dir_path(__FILE__));
