@@ -5,7 +5,7 @@ Tags: abandoned cart, cart recovery, checkout recovery, recovery email, lost sal
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -96,6 +96,9 @@ The recovery email is a normal WooCommerce email under **WooCommerce > Settings 
 3. The recovery email as received by a customer, including their cart contents and discount code.
 
 == Changelog ==
+
+= 1.0.8 =
+* The plugin's settings screen now links to a paid setup service, and can ask once for a WordPress.org review after the plugin has been used successfully. The request can be dismissed for good.
 
 = 1.0.7 =
 * Clearer plugin name and short description. No functional changes.

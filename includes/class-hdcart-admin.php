@@ -23,6 +23,7 @@ class HDCART_Admin
     {
         require_once HDCART_PLUGIN_DIR . 'includes/class-hdcart-hub.php';
         add_filter('hdwebmobile_hub_tabs', array($this, 'register_hub_tabs'));
+        add_action('admin_post_hdcart_dismiss_review', array($this, 'dismiss_review_request'));
         add_action('admin_init', array($this, 'page_init'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_assets'));
     }
@@ -61,12 +62,56 @@ class HDCART_Admin
         return $tabs;
     }
 
+    /**
+     * Shown only inside this plugin's own panel, only after it has done its job at least once,
+     * and never again once dismissed.
+     */
+    private function render_review_request()
+    {
+        if (!get_option('hdcart_first_success') || get_option('hdcart_review_dismissed') || !current_user_can('manage_woocommerce')) {
+            return;
+        }
+        $dismiss = wp_nonce_url(admin_url('admin-post.php?action=hdcart_dismiss_review'), 'hdcart_dismiss_review');
+        ?>
+        <div class="notice notice-info inline">
+            <p><?php esc_html_e('A recovery email has brought back its first order. If Abandoned Cart Recovery is useful to you, an honest review on WordPress.org helps other shop owners decide.', 'hdwebmobile-abandoned-cart-recovery'); ?></p>
+            <p>
+                <a class="button button-primary" href="https://wordpress.org/support/plugin/hdwebmobile-abandoned-cart-recovery/reviews/#new-post" target="_blank" rel="noopener"><?php esc_html_e('Write a review', 'hdwebmobile-abandoned-cart-recovery'); ?></a>
+                <a class="button" href="<?php echo esc_url($dismiss); ?>"><?php esc_html_e("Don't show this again", 'hdwebmobile-abandoned-cart-recovery'); ?></a>
+            </p>
+        </div>
+        <?php
+    }
+
+    private function render_setup_help()
+    {
+        ?>
+        <p class="description">
+            <?php esc_html_e('Need help setting this up?', 'hdwebmobile-abandoned-cart-recovery'); ?>
+            <a href="https://hdwebmobile.com/pricing/" target="_blank" rel="noopener"><?php esc_html_e('Paid setup service from the plugin author', 'hdwebmobile-abandoned-cart-recovery'); ?></a>
+        </p>
+        <?php
+    }
+
+    public function dismiss_review_request()
+    {
+        if (!current_user_can('manage_woocommerce')) {
+            wp_die(esc_html__('You are not allowed to do that.', 'hdwebmobile-abandoned-cart-recovery'), 403);
+        }
+        check_admin_referer('hdcart_dismiss_review');
+        update_option('hdcart_review_dismissed', 1, false);
+        wp_safe_redirect(admin_url('admin.php?page=hdwebmobile&view=abandoned-carts'));
+        exit;
+    }
+
     public function render_carts_page()
     {
         require_once HDCART_PLUGIN_DIR . 'includes/class-hdcart-admin-list-table.php';
 
         $table = new HDCART_Admin_List_Table();
         $table->prepare_items();
+        $this->render_review_request();
+        $this->render_setup_help();
         ?>
         <p><?php esc_html_e('Recovers abandoned WooCommerce carts with a scheduled email, correctly capturing the customer\'s email from both the Blocks and classic checkout. Carts captured so far are listed below.', 'hdwebmobile-abandoned-cart-recovery'); ?></p>
         <form method="get">

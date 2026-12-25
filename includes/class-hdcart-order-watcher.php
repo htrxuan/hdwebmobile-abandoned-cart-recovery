@@ -53,6 +53,10 @@ class HDCART_Order_Watcher
 
         foreach ($pending as $cart_row) {
             HDCART_Repository::mark_recovered($cart_row->id, $order_id);
+            // Only a cart we actually emailed counts as recovered by the plugin.
+            if (!empty($cart_row->email_sent_at) && !get_option('hdcart_first_success')) {
+                update_option('hdcart_first_success', time(), false);
+            }
             as_unschedule_action('hdcart_send_recovery', array($cart_row->session_key), 'hdcart');
         }
     }
