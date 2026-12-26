@@ -44,6 +44,7 @@ class HDCART_Capture
         add_action('woocommerce_store_api_checkout_update_customer_from_request', array($this, 'capture_from_store_api'), 10, 2);
         add_action('woocommerce_store_api_cart_update_customer_from_request', array($this, 'capture_from_store_api'), 10, 2);
         add_action('woocommerce_checkout_update_order_review', array($this, 'capture_from_classic_checkout'));
+        add_action('template_redirect', array($this, 'capture_signed_in_checkout'));
 
         foreach (array('woocommerce_add_to_cart', 'woocommerce_cart_item_removed', 'woocommerce_cart_item_restored', 'woocommerce_after_cart_item_quantity_update', 'woocommerce_cart_emptied') as $hook) {
             add_action($hook, array($this, 'queue_sync'), 10, 0);
@@ -121,6 +122,23 @@ class HDCART_Capture
     public function capture_from_store_api($customer, $request)
     {
         $this->maybe_capture($customer->get_billing_email(), trim($customer->get_billing_first_name() . ' ' . $customer->get_billing_last_name()));
+    }
+
+    /**
+     * A signed-in shopper's email is already filled in, so block checkout sends no update
+     * unless a field changes: opening the checkout page is the only signal.
+     */
+    public function capture_signed_in_checkout()
+    {
+        // Endpoints are order-pay and order-received, where the cart is not the one being bought.
+        if (!is_user_logged_in() || !is_checkout() || is_wc_endpoint_url() || !WC()->customer || !WC()->session) {
+            return;
+        }
+
+        $customer = WC()->customer;
+        $email    = $customer->get_billing_email() ? $customer->get_billing_email() : wp_get_current_user()->user_email;
+
+        $this->maybe_capture($email, trim($customer->get_billing_first_name() . ' ' . $customer->get_billing_last_name()));
     }
 
     public function capture_from_classic_checkout($posted_data)

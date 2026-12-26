@@ -5,7 +5,7 @@ Tags: abandoned cart, cart recovery, checkout recovery, recovery email, lost sal
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,6 +20,7 @@ Email capture is built and tested directly against the WooCommerce Checkout Bloc
 
 = Key Features =
 * Captures the customer's email from the WooCommerce **Checkout Block** the moment it's typed — not just the classic checkout
+* Signed-in customers are saved with their account's billing email (or account email) as soon as they open checkout with items in the cart
 * Classic checkout is also covered independently, so it works regardless of which checkout your theme uses
 * One scheduled recovery email per abandoned cart, sent reliably through Action Scheduler (the same background-job system WooCommerce itself uses)
 * The link in the email restores the saved cart, also on another device, for 30 days
@@ -59,7 +60,7 @@ This plugin can connect to the WordPress.org Plugin Directory API (api.wordpress
 Yes. The plugin declares HPOS compatibility and uses the WooCommerce order API, so it works with both HPOS and the older posts-based order storage.
 
 = Does it work with the block-based Cart and Checkout? =
-Yes. It captures the shopper's email on the block-based Checkout as soon as it is typed, and on the classic checkout too.
+Yes. It captures the shopper's email on the block-based Checkout as soon as it is typed, and on the classic checkout too. A signed-in customer does not need to type anything: the cart is saved when they open checkout. If your privacy policy describes when you collect email addresses, mention this.
 
 = Will it work with my theme? =
 It extends WooCommerce's own cart and checkout, so it follows your theme's styling on both classic and block themes.
@@ -97,6 +98,9 @@ The recovery email is a normal WooCommerce email under **WooCommerce > Settings 
 3. The recovery email as received by a customer, including their cart contents and discount code.
 
 == Changelog ==
+
+= 1.0.11 =
+* Fixed: carts of signed-in customers whose email was already filled in at checkout were not saved. They are now saved when the customer opens checkout, using the billing email or the account email.
 
 = 1.0.10 =
 * Fixed: one order placed by a shopper who had carts on two devices no longer counts as two recovered carts.
@@ -138,6 +142,9 @@ The recovery email is a normal WooCommerce email under **WooCommerce > Settings 
 * Initial release: dual Blocks/classic checkout email capture, Action Scheduler-driven recovery email, optional discount coupon, automatic recovery detection, admin cart dashboard, HPOS compatibility declared.
 
 == Upgrade Notice ==
+
+= 1.0.11 =
+Signed-in customers who do not edit the checkout form are now saved and reminded. Check your privacy policy wording.
 
 = 1.0.10 =
 Fixed: one order placed by a shopper who had carts on two devices no longer counts as two recovered carts.
